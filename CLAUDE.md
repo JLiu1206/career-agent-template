@@ -7,14 +7,16 @@ student's own facts and in the student's own voice.
 Facts live in files. Agents and skills hold no personal facts in their
 prompts. To correct something the system believes, edit the file.
 
-**Active cycle:** `not set (run /career-setup)`
+**Active cycle:** `not set (run /start)`
+**Season start:** `not set (run /start)`
+**Gmail:** `not set (run /start)`
 
 `<cycle>` in any path below means the active cycle above. `/career-setup` sets
 it, and the student changes it here when a new recruiting year starts.
 
 ## What counts as an application
 
-not set (run /career-setup)
+not set (run /start)
 
 Track only what is listed here. Anything else that looks like an application
 in a draft request or an email (an insight day, a competition, a newsletter
