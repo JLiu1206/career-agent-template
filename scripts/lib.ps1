@@ -88,7 +88,7 @@ function Get-DocxText([string]$Path) {
         $builder = New-Object System.Text.StringBuilder
         foreach ($name in $wanted) {
             $xml = Read-ZipEntryText ($zip.GetEntry($name))
-            foreach ($m in [regex]::Matches($xml, '<w:t(?:[\s>][^>]*)?>|</w:p>|<w:(?:tab|br)[\s/>]')) {
+            foreach ($m in [regex]::Matches($xml, '<w:t(?:\s[^>]*)?>|</w:p>|<w:(?:tab|br)[\s/>]')) {
                 $tag = $m.Value
                 if ($tag -eq '</w:p>') { [void]$builder.Append("`n"); continue }
                 if ($tag -match '^<w:(tab|br)') { [void]$builder.Append(' '); continue }
