@@ -6,5 +6,5 @@ recorded: 2026-11-20
 fictional: true
 ---
 
-The CV this profile was built from. `scripts/check-profile-staleness.py`
+The CV this profile was built from. `scripts/check-profile-staleness`
 compares the file against this hash.

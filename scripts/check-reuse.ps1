@@ -85,7 +85,7 @@ function Get-ComparableText([string]$Path) {
     catch { Stop-Closed "cannot read $Path" }
 }
 
-# The rules of the original check-reuse.py.
+# The rules of the original Python reuse checker, ported.
 $W = '[\p{L}\p{N}_]'
 $B = "(?:(?<=$W)(?!$W)|(?<!$W)(?=$W))"
 $opts = [System.Text.RegularExpressions.RegexOptions]'IgnoreCase, CultureInvariant'

@@ -3,6 +3,10 @@
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
+# Windows PowerShell 5.1 writes redirected output in the OEM code page, which
+# garbles accented file names before Claude reads them. Write UTF-8 instead.
+try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false) } catch { }
+
 function Read-TextFile([string]$Path) {
     # Reads UTF-8 text (BOM optional) and returns it with CR removed.
     $bytes = [System.IO.File]::ReadAllBytes($Path)
