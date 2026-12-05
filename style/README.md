@@ -1,6 +1,6 @@
 # style
 
-How you write. `/career-setup` creates:
+How you write. `/start` creates:
 
 - `exemplars/`: your own past writing, one file per document, with front
   matter saying what it is and when you wrote it. Drafts are always written

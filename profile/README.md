@@ -1,6 +1,6 @@
 # profile
 
-Who you are, as facts with sources. `/career-setup` creates these files, and
+Who you are, as facts with sources. `/start` creates these files, and
 nothing is written until you approve it:
 
 - `profile.md`: your CV transcribed. Every fact carries `[src: <file>]`.

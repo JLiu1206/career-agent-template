@@ -119,6 +119,21 @@ class RepoLint(unittest.TestCase):
         self.assertEqual(sync["name"], "sync")
         self.assertTrue(sync["description"])
 
+    def test_start_skill(self) -> None:
+        path = ROOT / ".claude" / "skills" / "start" / "SKILL.md"
+        fields = self.front_matter(path)
+        self.assertEqual(fields["name"], "start")
+        self.assertTrue(fields["description"])
+        text = path.read_text(encoding="utf-8")
+        for needle in ("check-env", "/cd ", "claude auth status", "https://claude.ai/customize/connectors",
+                       "/mcp reconnect claude.ai Gmail", "in:sent", "**Gmail:**", "**Season start:**",
+                       "extract-docs", "manifest.tsv", "check-profile-staleness", ".claude/skills/sync/SKILL.md",
+                       "update mode", "/apply"):
+            self.assertIn(needle, text)
+        for stage in range(8):
+            self.assertIn(f"## Stage {stage}", text)
+        self.assertFalse((ROOT / ".claude" / "skills" / "career-setup").exists())
+
     @unittest.expectedFailure  # Until Tasks 9 and 10 add /start, rework /apply and move the agents to Sonnet.
     def test_agents_and_skills_front_matter(self) -> None:
         for agent in sorted((ROOT / ".claude" / "agents").glob("*.md")):
