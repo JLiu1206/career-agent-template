@@ -14,6 +14,8 @@
       "Bash(open inbox)",
       "PowerShell(Start-Process https://claude.ai/customize/connectors)",
       "PowerShell(explorer inbox)",
+      "Bash(claude auth status)",
+      "PowerShell(claude auth status)",
       "WebSearch",
       "WebFetch"
     ],
@@ -42,7 +44,17 @@
       "mcp__claude_ai_Gmail__update_label",
       "mcp__claude_ai_Gmail__apply_sensitive_message_label",
       "mcp__claude_ai_Gmail__apply_sensitive_thread_label",
-      "mcp__claude_ai_Gmail__download_gmail_attachment"
+      "mcp__claude_ai_Gmail__download_gmail_attachment",
+      "mcp__claude_ai_Google_Calendar__create_event",
+      "mcp__claude_ai_Google_Calendar__update_event",
+      "mcp__claude_ai_Google_Calendar__delete_event",
+      "mcp__claude_ai_Google_Calendar__respond_to_event",
+      "mcp__claude_ai_Google_Drive__create_file",
+      "mcp__claude_ai_Google_Drive__update_file",
+      "mcp__claude_ai_Google_Drive__copy_file",
+      "mcp__claude_ai_Google_Drive__trash_file",
+      "mcp__claude_ai_Google_Drive__share_file",
+      "mcp__claude_ai_Google_Drive__request_access"
     ]
   }
 }

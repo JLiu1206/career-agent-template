@@ -64,6 +64,18 @@ class RepoLint(unittest.TestCase):
         ):
             self.assertIn(rule, allow)
 
+    def test_settings_deny_calendar_and_drive_writes(self) -> None:
+        deny = set(self.settings()["permissions"]["deny"])
+        for tool in ("create_event", "update_event", "delete_event", "respond_to_event"):
+            self.assertIn("mcp__claude_ai_Google_Calendar__" + tool, deny)
+        for tool in ("create_file", "update_file", "copy_file", "trash_file", "share_file", "request_access"):
+            self.assertIn("mcp__claude_ai_Google_Drive__" + tool, deny)
+
+    def test_settings_preapprove_auth_check(self) -> None:
+        allow = set(self.settings()["permissions"]["allow"])
+        self.assertIn("Bash(claude auth status)", allow)
+        self.assertIn("PowerShell(claude auth status)", allow)
+
     @unittest.expectedFailure  # Until Tasks 7-11 rewrite CLAUDE.md, the skills, agents and README.
     def test_no_python_in_shipped_files(self) -> None:
         pattern = re.compile(r"\bpython3?\b|\bpy\b|\.py\b|\bnpx\b|\bgit clone\b|pdftotext")
