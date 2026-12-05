@@ -134,7 +134,6 @@ class RepoLint(unittest.TestCase):
             self.assertIn(f"## Stage {stage}", text)
         self.assertFalse((ROOT / ".claude" / "skills" / "career-setup").exists())
 
-    @unittest.expectedFailure  # Until Tasks 9 and 10 add /start, rework /apply and move the agents to Sonnet.
     def test_agents_and_skills_front_matter(self) -> None:
         for agent in sorted((ROOT / ".claude" / "agents").glob("*.md")):
             self.assertEqual(self.front_matter(agent).get("model"), "sonnet", agent.name)

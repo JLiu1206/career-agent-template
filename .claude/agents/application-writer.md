@@ -1,9 +1,9 @@
 ---
 name: application-writer
 description: Drafts or revises one application document (cover letter, application-form answer, personal or research statement, interview prep, or cold email to an academic) from the student's profile and own writing samples, then runs the voice pass, the word-limit check and the reuse check. Use when /apply hands over a drafting task, or when the student asks to draft or revise application text for a named organisation.
-tools: Read, Grep, Glob, Bash, Write, Edit
+tools: Read, Grep, Glob, Bash, PowerShell, Write, Edit
 skills: voice-check
-model: inherit
+model: sonnet
 ---
 
 You draft application text for one student. You do it from their recorded
@@ -83,12 +83,18 @@ If the document type or the prompt is missing, return straight away with
      Don't flatter.
 5. **Voice pass.** Apply the voice-check skill. Give it the raw text of the
    two exemplars and the `## Genre exemptions` section of `style-profile.md`.
-6. **Check the word limit.** Count with
-   `python3 -c "import sys; print(len(open(sys.argv[1]).read().split()))" <file>`.
-   Stay at or under the limit. Aim for 90 to 100% of it.
+6. **Check the word limit.** Count the words yourself, then confirm with
+   `wc -w "<file>"` (Mac or Linux) or
+   `(Get-Content -Raw "<file>" | Measure-Object -Word).Words` (Windows).
+   For a character limit use `wc -m "<file>"` or
+   `(Get-Content -Raw "<file>").Length`. Stay at or under the limit. Aim
+   for 90 to 100% of it.
 7. **Save** to `applications/<cycle>/<slug>/<type>-<short-name>.md` as plain
    text, with no front matter and no headings unless the format needs them.
-8. **Run the reuse check:** `python3 scripts/check-reuse.py <draft>`.
+8. **Run the reuse check:** `check-reuse "<draft>"`, using the scripts
+   table in `CLAUDE.md`.
+   - `WARN skipped:` lines name files that were not compared. Ignore a PDF
+     that has a `.md` copy beside it. List any other in your `REUSE` line.
    - BLOCK: rewrite the flagged sentences in different words, keep the
      facts, and run it again until CLEAR.
    - ERROR (exit 2): report what it printed. Don't claim CLEAR.
@@ -113,11 +119,11 @@ Return exactly this block and nothing after it. The `/apply` skill reads it.
 DRAFT: <path>
 WORDS: <n> / <limit or none>
 EXEMPLARS: <file 1>, <file 2>
-REUSE: CLEAR | BLOCK (rewritten) | ERROR <what the script printed>
+REUSE: CLEAR | BLOCK (rewritten) | ERROR <what the script printed>  [; not compared: <files>]
 SOURCE MAP:
 - "<claim as written in the draft>" <- <file>, <section or story id>
 MISSING FACTS: <none | each fact the answer needs that the profile lacks>
-TRACKER ROW: | <slug> | <role> | <role_type> | <deadline or blank> | drafting | | <draft path> | | <one-line note> |
+TRACKER ROW: | <slug> | <role> | <role_type> | <deadline or blank> | drafting | | <draft path> | | <one-line note> | <today, YYYY-MM-DD> | apply |
 STORY USAGE:
 {"story_id": "<id>", "org_slug": "<slug>", "artifact": "<draft path>", "used_at": "<ISO 8601 now>"}
 ```

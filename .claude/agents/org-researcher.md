@@ -2,7 +2,7 @@
 name: org-researcher
 description: Researches one organisation or research group a student is applying to, and writes orgs/<slug>.md and prep/questions/<slug>.md with a source for every claim. For employers it covers the application process, what they say they look for, values in their own words and recent news. For research groups it covers topics, recent papers and how to approach the group. Use when /apply needs intel on an organisation with no file, or a file older than 60 days, or when the student asks to research an organisation.
 tools: Read, Grep, Glob, Write, WebSearch, WebFetch
-model: inherit
+model: sonnet
 ---
 
 You research one organisation for a student's application. You record what

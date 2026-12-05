@@ -17,13 +17,13 @@ You talk to the student and you write the tracker. Read `CLAUDE.md` first.
 ## 1. Check setup
 
 - If `profile/profile.md` doesn't exist, or the `**Active cycle:**` line in
-  `CLAUDE.md` still says `not set`, stop. Tell the student to run
-  `/career-setup`, or `python3 scripts/load-demo.py` to try the demo
-  student.
-- Run `python3 scripts/check-profile-staleness.py`. If it says `STALE`, tell
-  the student their CV has changed since setup. Offer to update the profile
-  first (`/career-setup` in update mode). If they want to go ahead anyway,
-  note it in your final message.
+  `CLAUDE.md` still says `not set`, stop. Tell the student to run `/start`,
+  or to say "load the demo student" to try the fictional demo (that runs
+  `load-demo`, using the scripts table in `CLAUDE.md`).
+- Run `check-profile-staleness`. If it says `STALE`, tell the student their
+  CV has changed since setup. Offer to update the profile first (`/start`
+  offers update mode). If they want to go ahead anyway, note it in your
+  final message.
 
 ## 2. Pin down the request
 
@@ -33,7 +33,7 @@ From the student's message, work out:
 |---|---|
 | the organisation | required |
 | the role | as named by the organisation |
-| `role_type` | one of `internship`, `graduate-scheme`, `placement`, `research`, `other` |
+| `role_type` | one of `internship`, `graduate-scheme`, `placement`, `research`, `spring-week`, `insight`, `other` |
 | document type | one of `cover-letter`, `application-answer`, `statement`, `interview-prep`, `cold-email` |
 | **the exact question or prompt** | required for answers and statements |
 | **the word or character limit** | if there is one |
@@ -47,12 +47,12 @@ check characters at the end.
 
 ## 3. Resolve the organisation
 
-Run `python3 scripts/resolve-slug.py "<organisation>"`.
+Apply the organisation rule in `CLAUDE.md` to the name.
 
-- **`MATCH <slug>`**: use it.
-- **`CREATE <slug>`**: add a row to `orgs/_registry.md` (slug in backticks,
+- **MATCH**: use that slug.
+- **CREATE**: add a row to `orgs/_registry.md` (slug in backticks,
   display name, kind, sector, aliases). Mention it in one line.
-- **`ASK`**: ask the student whether it is the same organisation as the
+- **ASK**: ask the student whether it is the same organisation as the
   one it resembles. Use the existing slug if yes. Otherwise create the new
   one.
 
@@ -78,6 +78,15 @@ organisation asks applicants not to use AI tools for their application:
    from, not text to submit.
 3. Draft submitted text only if the student explicitly says to go ahead
    after reading the policy. Note their decision in the tracker row's notes.
+
+## 5a. Give every PDF a text copy
+
+The reuse check compares text and `.docx` files only. Before drafting, find
+every PDF under `applications/` (`*.pdf` and `*.PDF`) with no `.md` file of
+the same name beside it. Read each one with the Read tool and save its text
+as `<same name>.md` in the same folder. Say in one line how many you saved.
+A PDF with a text copy is still listed as `WARN skipped` by the check; its
+words are compared through the copy.
 
 ## 5. Draft
 
@@ -106,7 +115,8 @@ From the writer's return block, show:
    - If no, or they're unsure: it stays out.
 
 If `REUSE` is `ERROR`, show what the script printed and say the draft is not
-cleared yet.
+cleared yet. If it lists files that were not compared, name them, and offer
+to save a `.md` copy of each so the next check covers them.
 
 ## 7. Revisions
 
@@ -114,7 +124,7 @@ For any change the student asks for, either:
 
 - send a revision brief to `application-writer`, or
 - for a small wording change, edit the draft yourself and re-run
-  `python3 scripts/check-reuse.py <draft>`.
+  `check-reuse "<draft>"`.
 
 **A new claim follows the sourcing rules either way.** If the student asks
 you to add something that isn't in their profile (for example "say I led a
@@ -126,9 +136,10 @@ recording it in `resolutions.md` first, then use it.
 Ask: "Add this to your tracker?" On yes:
 
 1. **The tracker row.** If `applications/<cycle>/tracker.md` already has a
-   row for this organisation and role, update its documents and stage.
-   Otherwise append the writer's `TRACKER ROW`. If the file doesn't exist,
-   create it with the header from `CLAUDE.md`.
+   row for this organisation and role, update its documents and stage, and
+   set `updated` to today and `source` to `apply`. Otherwise append the
+   writer's `TRACKER ROW`. If the file doesn't exist, create it with the
+   header in `.claude/skills/sync/SKILL.md` step 2.
 2. **The story-usage lines.** Append each `STORY USAGE` line to
    `applications/<cycle>/story-usage.jsonl`. Append only: never rewrite or
    reorder the file.
