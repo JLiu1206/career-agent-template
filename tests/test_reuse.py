@@ -186,6 +186,33 @@ class Reuse:
                                "Back then I don't think the first plant model was quite right either.")
         self.assertEqual(curly.returncode, 1, curly.stdout + curly.stderr)
 
+    # Each boilerplate rule has a test that fails when the rule is removed.
+
+    def test_contact_labels_do_not_block(self) -> None:
+        labels = ("Email: sam.rivers@example.ac.uk\nPhone: +44 20 7946 0958\nMobile: 07700 900123\n"
+                  "Telephone: 020 7946 0000\nLinkedIn: linkedin.com/in/sam\nE-mail: other@example.com\n"
+                  "Tel: 01234 567890\n")
+        r = self.run_check(labels + "I enjoy designing bridges.\n", labels + "I enjoy building robots.\n")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_name_line_does_not_block(self) -> None:
+        opener = "Sam Rivers\nDear Hiring Manager, I am writing\n"
+        r = self.run_check(opener + "to join your graduate scheme.\n", opener + "about the summer placement.\n",
+                           profile_text=FICTIONAL_PROFILE)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_postcode_line_does_not_block(self) -> None:
+        header = "Flat 3, 40 Other Street, Leeds LS1 4AP\n"
+        r = self.run_check(header + "I enjoy designing bridges.\n", header + "I enjoy building robots.\n")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_old_mac_line_endings_split_lines(self) -> None:
+        phrase = "I enjoy designing bridges every single day at work"
+        draft = self.write_draft(phrase + ".\n")
+        (self.org_dir / "prior.md").write_bytes(("Flat 3, 40 Other Street, Leeds LS1 4AP\r" + phrase + ".\r").encode())
+        r = self.run_paths(draft)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+
     # Deliberate change: PDFs and other unsupported files are warned about, not blocking.
 
     def test_pdf_is_warned_not_blocking(self) -> None:
