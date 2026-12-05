@@ -75,6 +75,18 @@ class RepoLint(unittest.TestCase):
                     offenders.append(f"{path.relative_to(ROOT)}:{number}: {line.strip()}")
         self.assertEqual(offenders, [])
 
+    def test_claude_md_state_lines(self) -> None:
+        t = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        for line in ("**Active cycle:** `not set (run /start)`", "**Season start:** `not set (run /start)`",
+                     "**Gmail:** `not set (run /start)`"):
+            self.assertIn(line, t)
+        self.assertIn("| org | role | role_type | deadline | stage | applied | documents | outcome | notes | updated | source |", t)
+        self.assertIn("**Last Gmail sync:**", t)
+        self.assertIn('"disposition"', t)
+        self.assertNotIn("career-setup", t)
+        self.assertNotIn("python", t.lower())
+        self.assertLess(len(t.splitlines()), 250)
+
     def test_scripts_come_in_pairs(self) -> None:
         scripts = ROOT / "scripts"
         sh = {p.stem for p in scripts.glob("*.sh")}

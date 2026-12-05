@@ -1,8 +1,9 @@
 # Career agent
 
-This repo helps a student write applications for internships, graduate
-schemes, industrial placements and research positions. It works from the
-student's own facts and in the student's own voice.
+This repo helps a student write applications for spring weeks, insight
+programmes, internships, placements, graduate roles and research positions,
+in any industry. It works from the student's own facts and in the student's
+own voice.
 
 Facts live in files. Agents and skills hold no personal facts in their
 prompts. To correct something the system believes, edit the file.
@@ -11,8 +12,10 @@ prompts. To correct something the system believes, edit the file.
 **Season start:** `not set (run /start)`
 **Gmail:** `not set (run /start)`
 
-`<cycle>` in any path below means the active cycle above. `/career-setup` sets
-it, and the student changes it here when a new recruiting year starts.
+`/start` fills in these three lines. `<cycle>` in any path below means the
+active cycle. The season start is the date this recruiting season began for
+the student; the first Gmail sync searches from it. The student changes
+these lines when a new recruiting year starts.
 
 ## What counts as an application
 
@@ -22,17 +25,44 @@ Track only what is listed here. Anything else that looks like an application
 in a draft request or an email (an insight day, a competition, a newsletter
 sign-up) gets mentioned to the student, not added to the tracker.
 
+## Running scripts
+
+The scripts in `scripts/` give exact answers. Each one exists twice, with
+the same inputs, outputs and exit codes:
+
+| Computer | Run `scripts/<name>` as |
+|---|---|
+| Mac or Linux | `bash scripts/<name>.sh <args>` |
+| Windows | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\<name>.ps1 <args>` |
+
+Pick the row once, with `check-env`:
+
+- With the Bash tool, run `bash scripts/check-env.sh`. Use the Mac or Linux
+  row if it ends with `ENV: OK`. If it prints `OS: windows` and
+  `TOOLS: missing`, use the Windows row, writing the path with forward
+  slashes (`-File scripts/<name>.ps1`) because Bash removes backslashes.
+- With only the PowerShell tool, use the Windows row.
+- Quote every path argument. Student file names often contain spaces,
+  apostrophes and accents.
+
+**Fallback.** If a script fails in a way its contract doesn't describe (a
+shell or PowerShell error, not an exit code with its documented message),
+do that step yourself as the script's header comment describes, tell the
+student the result is approximate, and carry on. Never leave a student
+stuck on a script failure.
+
 ## Who writes what
 
 | Path | Written by |
 |---|---|
-| `profile/`, `style/` | **The student.** `/career-setup` writes them only after the student approves each file. Everything else proposes changes and never applies them. |
-| `orgs/_registry.md`, `applications/<cycle>/tracker.md`, `applications/<cycle>/story-usage.jsonl` | The main session, through `/apply`, after the student approves. `story-usage.jsonl` is append-only. |
+| `profile/`, `style/` | **The student.** `/start` writes them only after the student approves each file. Everything else proposes changes and never applies them. |
+| `orgs/_registry.md`, `applications/<cycle>/tracker.md`, `applications/<cycle>/story-usage.jsonl`, `applications/<cycle>/mail-log.jsonl` | The main session, after the student approves. `story-usage.jsonl` and `mail-log.jsonl` are append-only. |
 | `applications/<cycle>/<slug>/`, `prep/responses/` | `application-writer` |
 | `orgs/<slug>.md`, `prep/questions/<slug>.md` | `org-researcher` |
-| `inbox/` | The student. `/career-setup` may save CV text the student pastes into chat there, when they ask it to. |
+| `inbox/` | The student. `/start` may save CV text the student pastes into chat there, when they ask it to. |
 
-Every other path is read-only to every agent.
+Every other path is read-only to every agent. `mail-scanner` writes
+nothing: it returns proposals to the main session.
 
 ## Rules for every agent and skill
 
@@ -59,8 +89,8 @@ Every other path is read-only to every agent.
 8. An exemplar with `restricted: <slug>` in its front matter is an
    organisation's own assessment material. Use it only when drafting for
    that slug.
-9. Document dates come from `python3 scripts/extract-docs.py`, never from a
-   date printed inside a letter. Templates often carry an old date.
+9. Document dates come from `extract-docs` (its `manifest.tsv`), never from
+   a date printed inside a letter. Templates often carry an old date.
 
 **Motivations**
 
@@ -77,20 +107,28 @@ drafts unless the student asks, because it makes `/apply` much slower.
 
 **Organisations**
 
-- Resolve every organisation name with
-  `python3 scripts/resolve-slug.py "<name>"`. Never resolve one by eye.
-  - `MATCH <slug>`: use it.
-  - `CREATE <slug>`: add a registry row and continue without asking.
-  - `ASK`: the name resembles an existing organisation, so ask the student
-    whether it is the same one.
-- A research group is an organisation too. Give it a slug such as
-  `vantmoor-lab`, with kind `research-group`.
+Resolve every organisation name against `orgs/_registry.md` by this rule,
+never by eye:
+
+1. Lowercase the name. Remove punctuation and the words `ltd`, `limited`,
+   `llp`, `plc`, `inc`, `llc`, `group` and `holdings`.
+2. It equals an existing slug, display name or alias (cleaned the same
+   way): **MATCH**. Use that slug.
+3. It shares a word of 4 or more letters with an existing entry, other
+   than common words such as `bank`, `capital`, `partners`, `consulting`,
+   `engineering`, `technology`, `global` and `international`: **ASK** the
+   student whether it is the same organisation.
+4. Anything else: **CREATE**. The slug is the cleaned name in kebab-case
+   (`Arup Group Ltd` becomes `arup`). Add a registry row and carry on
+   without asking.
+
+A research group is an organisation too. Give it a slug such as
+`vantmoor-lab`, with kind `research-group`.
 
 **Before drafting**
 
-- Run `python3 scripts/check-profile-staleness.py`. If it says `STALE`, the
-  CV has changed since setup. Propose a profile update before using the
-  profile.
+Run `check-profile-staleness`. If it says `STALE`, the CV has changed since
+setup. Propose a profile update before using the profile.
 
 **Reuse**
 
@@ -99,14 +137,32 @@ Two things are blocked:
 
 - **Copied sentences.** Any run of 8 consecutive words that matches an
   earlier application under `applications/` or a past document in
-  `style/exemplars/`. Check with
-  `python3 scripts/check-reuse.py <draft>`:
+  `style/exemplars/`. Check with `check-reuse <draft>`:
   - exit 0 is CLEAR
   - exit 1 is BLOCK: rewrite the flagged sentences and run it again
   - exit 2 means a file could not be read, so the result is not clear;
     tell the student what it printed
+  - a `WARN skipped: <path>` line means that file was not compared
+    (only text and `.docx` files are). `/apply` saves a `.md` copy of
+    each PDF under `applications/` first, so its words are compared too.
 - **The same story twice for one organisation in one cycle.** Check
   `applications/<cycle>/story-usage.jsonl` before choosing a story.
+
+**Tracker**
+
+The main session writes `tracker.md` only after the student approves the
+change, from `/apply`, `/sync` or a direct request. Every changed row gets
+today's date in `updated` and its origin in `source`.
+
+**Gmail**
+
+- Read-only. Never send, draft, label, archive or delete anything.
+- Search only for application-related mail.
+- Never quote a personal email. Report an application email by its date,
+  sender and subject.
+- Never open attachments.
+- `applications/<cycle>/mail-log.jsonl` is append-only. A message ID that
+  is already in it is never proposed again.
 
 **Employer AI policies**
 
@@ -139,11 +195,11 @@ Never do any of the following:
 
 ```yaml
 ---
-authored: 2026-01-24        # the document's created date (extract-docs.py)
+authored: 2026-01-24        # the document's created date (from extract-docs)
 created: 2026-01-24
-date_source: docx-core      # docx-core | pdfinfo | file-mtime | student
+date_source: docx-core      # docx-core | pdf-info | file-mtime | student
 type: cover-letter          # cover-letter | application-answer | statement | interview-prep | cold-email
-role_type: graduate-scheme  # internship | graduate-scheme | placement | research | other
+role_type: graduate-scheme  # internship | graduate-scheme | placement | research | spring-week | insight | other
 org: corrin-rail            # registry slug, or general
 words: 412
 source: "inbox/Corrin Rail cover letter.docx"
@@ -151,16 +207,26 @@ source: "inbox/Corrin Rail cover letter.docx"
 ---
 ```
 
-**Tracker row** (`applications/<cycle>/tracker.md`):
+**Tracker** (`applications/<cycle>/tracker.md`): a `**Last Gmail sync:**`
+line (`never`, or the date of the last `/sync`), then one table row per
+application:
 
-`| org | role | role_type | deadline | stage | applied | documents | outcome | notes |`
+`| org | role | role_type | deadline | stage | applied | documents | outcome | notes | updated | source |`
 
-Stages: `researching`, `drafting`, `applied`, `test`, `interview`,
-`assessment-centre`, `offer`, `rejected`, `withdrawn`.
+- Stages: `researching`, `drafting`, `applied`, `test`, `interview`,
+  `assessment-centre`, `offer`, `rejected`, `withdrawn`. A video interview
+  counts as `interview`.
+- `role_type`: `internship`, `graduate-scheme`, `placement`, `research`,
+  `spring-week`, `insight`, `other`.
+- `updated`: the date of the last change. `source`: `email`, `apply` or
+  `student`.
 
 **Story usage** (`applications/<cycle>/story-usage.jsonl`, one JSON object per
 line, append-only):
 
 `{"story_id": "...", "org_slug": "...", "artifact": "...", "used_at": "<ISO 8601>"}`
 
-**Windows:** where these files say `python3`, type `python` or `py`.
+**Mail log** (`applications/<cycle>/mail-log.jsonl`, one JSON object per
+Gmail message, append-only):
+
+`{"message_id": "...", "thread_id": "...", "date": "<ISO 8601>", "disposition": "added|ignored|declined", "org_slug": "...|null", "logged_at": "<ISO 8601>"}`
