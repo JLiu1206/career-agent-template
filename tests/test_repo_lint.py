@@ -87,6 +87,36 @@ class RepoLint(unittest.TestCase):
         self.assertNotIn("python", t.lower())
         self.assertLess(len(t.splitlines()), 250)
 
+    def front_matter(self, path: Path) -> dict[str, str]:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(lines[0], "---", f"{path} has no front matter")
+        fields = {}
+        for line in lines[1:]:
+            if line == "---":
+                return fields
+            key, _, value = line.partition(":")
+            fields[key.strip()] = value.strip()
+        self.fail(f"{path} front matter is not closed")
+
+    def test_mail_scanner_front_matter(self) -> None:
+        fields = self.front_matter(ROOT / ".claude" / "agents" / "mail-scanner.md")
+        self.assertEqual(fields["model"], "sonnet")
+        tools = {t.strip() for t in fields["tools"].split(",")}
+        self.assertEqual(tools, {GMAIL + n for n in GMAIL_READ} | {"Read"})
+        sync = self.front_matter(ROOT / ".claude" / "skills" / "sync" / "SKILL.md")
+        self.assertEqual(sync["name"], "sync")
+        self.assertTrue(sync["description"])
+
+    @unittest.expectedFailure  # Until Tasks 9 and 10 add /start, rework /apply and move the agents to Sonnet.
+    def test_agents_and_skills_front_matter(self) -> None:
+        for agent in sorted((ROOT / ".claude" / "agents").glob("*.md")):
+            self.assertEqual(self.front_matter(agent).get("model"), "sonnet", agent.name)
+        for skill in ("start", "sync", "apply", "voice-check"):
+            fields = self.front_matter(ROOT / ".claude" / "skills" / skill / "SKILL.md")
+            self.assertEqual(fields.get("name"), skill)
+            self.assertTrue(fields.get("description"))
+        self.assertFalse((ROOT / ".claude" / "skills" / "career-setup").exists())
+
     def test_scripts_come_in_pairs(self) -> None:
         scripts = ROOT / "scripts"
         sh = {p.stem for p in scripts.glob("*.sh")}
