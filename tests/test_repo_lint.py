@@ -76,7 +76,6 @@ class RepoLint(unittest.TestCase):
         self.assertIn("Bash(claude auth status)", allow)
         self.assertIn("PowerShell(claude auth status)", allow)
 
-    @unittest.expectedFailure  # Until Tasks 7-11 rewrite CLAUDE.md, the skills, agents and README.
     def test_no_python_in_shipped_files(self) -> None:
         pattern = re.compile(r"\bpython3?\b|\bpy\b|\.py\b|\bnpx\b|\bgit clone\b|pdftotext")
         offenders = []

@@ -1,86 +1,170 @@
-# Career agent template
+# Career agent
 
-Write applications for internships, graduate schemes, industrial placements
-and research positions. It works from your own facts and in your own voice,
-inside Claude Code.
+Write applications for spring weeks, insight programmes, internships,
+placements, graduate roles and research positions, in any industry, with
+Claude. It works from your own facts and in your own voice, keeps your
+application tracker up to date from Gmail, and needs nothing installed but
+Claude (Claude Code in the terminal, or the Code tab in the Claude app).
 
-You drop in your CV and some past applications. It builds a profile in which
-every fact has a source, and it learns how you write. Then you ask for an
-answer:
+## Install with Claude
 
-```
-/apply 250-word answer to "Why do you want to join our graduate scheme?" for <organisation>
-```
-
-It researches the organisation, drafts using only facts from your profile,
-matches your voice using two of your own past documents, and checks you
-haven't copied sentences from an earlier application. Then it shows you the
-draft with a source for every claim.
-
-## Before you start
-
-- **Claude Code**, signed in. See [the Claude Code docs](https://code.claude.com/docs).
-- **Python 3.** Check with `python3 --version`. On Windows, use `python` or
-  `py` wherever this README says `python3`.
-- **Optional:** `pdftotext` (macOS: `brew install poppler`). Without it,
-  PDFs are still read, just by Claude instead of a script.
-
-## Quickstart
-
-1. **Get your own copy.** Pick one:
-   - **npx** (macOS, Windows, Linux; needs Node 18+ and git):
-     `npx github:JLiu1206/create-career-agent my-career-agent`
-   - **Homebrew** (macOS, Linux):
-     `brew install jliu1206/tap/career-agent`, then `career-agent my-career-agent`
-   - **GitHub:** click **Use this template**, choose **Private**, and clone
-     your copy.
-
-   The npx and Homebrew installers start a fresh git history with no link
-   back to this repo, so your CV can't be pushed here by accident.
-2. **Add your documents.** `cd my-career-agent`, then put your CV and any
-   past cover letters, application answers or statements into `inbox/`.
-3. **Start Claude Code:** `claude`
-4. **Set up:** type `/career-setup` and answer its questions. It takes about
-   10 to 15 minutes. Nothing is saved to your profile until you approve it.
-5. **Draft something real**, for example:
-   - `/apply 250-word answer to "Why this scheme?" for <organisation>`
-   - `/apply cover letter for the <organisation> summer internship`
-   - `/apply cold email to the Vantmoor Lab asking about a summer UROP`
-
-## Try it without your CV
+Open Claude Code (or a new session in the Code tab of the Claude app) in
+your home folder, and paste:
 
 ```
-python3 scripts/load-demo.py
-claude
+Install the career agent from https://github.com/JLiu1206/career-agent-template
 ```
 
-This loads a fictional demo student. Then try:
-`/apply 200-word answer to "Why do you want to join Corrin Rail's graduate scheme?" for Corrin Rail`
+Claude reads the instructions below, installs it into a folder called
+`career-agent`, and tells you what to type next.
 
-The loader refuses to run if `profile/` or `inbox/` already holds your own
-files.
+## Instructions for Claude
+
+You are installing this template for a student. Follow these steps exactly.
+
+1. Don't use git, and don't run anything else from this repository during
+   the install.
+2. Install into a folder named `career-agent` inside the current folder.
+   The student's home folder is the best place. If the current folder is
+   somewhere else, ask once whether to install there or in the home folder.
+   If `career-agent` already exists, stop and ask the student what to do.
+3. Download the ZIP of the `main` branch:
+   - Mac or Linux:
+     `curl -fsSL -o career-agent.zip https://github.com/JLiu1206/career-agent-template/archive/refs/heads/main.zip`
+   - Windows (PowerShell):
+     `$ProgressPreference='SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri https://github.com/JLiu1206/career-agent-template/archive/refs/heads/main.zip -OutFile career-agent.zip`
+4. Unpack it:
+   - Mac or Linux: `unzip -q career-agent.zip`
+   - Windows: `Expand-Archive -Path career-agent.zip -DestinationPath .`
+5. Rename `career-agent-template-main` to `career-agent`, then delete
+   `career-agent.zip`:
+   - Mac or Linux: `mv career-agent-template-main career-agent && rm career-agent.zip`
+   - Windows: `Rename-Item career-agent-template-main career-agent; Remove-Item career-agent.zip`
+6. Tell the student the next step, word for word:
+   - In the terminal: "Type `/cd career-agent`, accept the prompt that asks
+     whether you trust the folder, then type `/start`."
+   - In the Claude app: "Start a new session, choose the `career-agent`
+     folder, then type `/start`."
+
+If the download fails, tell the student to use **Install by ZIP** below.
+
+## Install by ZIP
+
+1. On this page, click **Code**, then **Download ZIP**.
+2. Unzip it (double-click on a Mac; right-click, then **Extract All** on
+   Windows). Rename the folder to `career-agent` and move it to your home
+   folder.
+3. Open Claude in that folder: in the terminal, `cd career-agent` then
+   `claude`; in the Claude app, start a new session and choose the folder.
+4. Type `/start`.
+
+## First run: `/start`
+
+`/start` walks you through seven short steps, about 15 minutes in all, and
+asks before it saves anything:
+
+1. **Your computer.** Checks Claude is in the right folder.
+2. **Gmail.** Opens Claude's connectors page so you can connect Gmail
+   (read-only), then checks it's the account you apply from.
+3. **Quick questions.** What you're applying for, and when your season
+   started.
+4. **Your tracker.** Finds your application emails and proposes a tracker.
+   You approve it.
+5. **Your documents.** Opens the `inbox` folder. Drag in your CV and
+   anything you've written for applications before.
+6. **Your profile and voice.** A few questions, then summaries of your
+   profile, stories and writing style to approve.
+7. **Your first draft.** The exact `/apply` command to try.
+
+If you stop halfway, type `/start` again later. It carries on where you
+left off.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/start` | Setup, or carry on with setup. Also offers to update your profile when your CV changes. |
+| `/sync` | Refresh your tracker from Gmail. Shows the changes and asks before writing them. |
+| `/apply` | Draft one application: an answer, cover letter, statement, interview prep or cold email. |
+
+For example:
+
+- `/apply 250-word answer to "Why this programme?" for <organisation>`
+- `/apply cover letter for the <organisation> summer internship`
+- `/apply cold email to the Vantmoor Lab asking about a summer research placement`
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `/start` isn't recognised | Claude is open in the wrong folder. In the terminal, type `/cd career-agent`. In the Claude app, start a new session and choose the `career-agent` folder. |
+| "I'm working in the wrong folder" | The same fix: `/cd career-agent` in the terminal, or a new session in that folder in the app. Then `/start`. |
+| "You're signed in to Claude Code with an API key" | Type `/login`, choose your Claude account (Pro or Max), then `/start`. |
+| Gmail is connected on the website but Claude can't see it | In the terminal, type `/mcp reconnect claude.ai Gmail`. In the Claude app, start a new session in the folder. Then `/start` or `/sync`. |
+| Claude connected the wrong Gmail address | On https://claude.ai/customize/connectors, click Gmail, **Disconnect**, then **Connect** with the right Google account. |
+| "Your inbox folder is still empty" | Drag your CV into the `inbox` folder inside `career-agent`, then say "done". Or paste your CV text into the chat. |
+| A file can't be read (Pages, Google Docs, `.doc`) | Export it as Word (`.docx`) or PDF, put the copy in `inbox`, and say "done". |
+| "That check didn't run cleanly on your computer" | Nothing to do. Claude did that step itself; the result may be slightly less exact. |
+| Claude asks permission for every step | You're outside the `career-agent` folder, or didn't accept the trust prompt. Reopen Claude in the folder and accept it. |
+| The reuse check says ERROR | A file under `applications/` couldn't be read. Save its text as `.md`, or move it out of that folder. |
+| "CV changed since setup" | Type `/start`. It shows what would change in your profile and asks first. |
+| Drafts don't sound like you | Add more of your own past writing to `inbox`, then type `/start`, or edit `style/style-profile.md` directly. |
+
+## Privacy
+
+- Everything stays in plain files in your `career-agent` folder. Edit them
+  whenever something is wrong.
+- When Claude reads a file or an email, its contents are sent to Claude,
+  just like pasting them into a chat.
+- **Gmail is read-only.** This folder's settings block every Gmail tool
+  that could send, draft, label, archive or delete. It searches only for
+  application emails and never opens attachments. It saves only your
+  tracker rows and the message IDs it has already looked at.
+- **Keep the folder private.** It holds your CV. If your home folder,
+  Desktop or Documents is synced to iCloud or OneDrive, the folder is
+  synced too: that is your own cloud storage, but don't share the folder.
+- Research searches only for organisations, never for you.
+
+**Employer AI policies.** Some employers ask applicants not to use AI tools
+for written answers. The researcher looks for each organisation's policy,
+and `/apply` tells you before drafting if one asks for no AI. Check
+yourself too. Treat every draft as a starting point: read it aloud, change
+what doesn't sound like you, and only send what you would say in an
+interview.
+
+## Try the demo student
+
+Before adding your own documents, tell Claude "load the demo student". It
+loads a fictional student, fully set up. Then try:
+
+```
+/apply 200-word answer to "Why do you want to join Corrin Rail's graduate scheme?" for Corrin Rail
+```
+
+It refuses to load if `profile/` or `inbox/` already holds your own files.
+To go back to a clean start, install the template again in a new folder.
 
 ## How it works
 
 ```
-inbox/ (your CV + past writing)
-   │  /career-setup  (you approve every file)
-   ▼
-profile/  facts, each with [src: file]      style/  your own writing as voice samples
-story bank, strengths and gaps              voice rules + genre exemptions
+inbox/ (your CV + past writing)          Gmail (read-only)
+   │  /start  (you approve every file)      │  /sync  (you approve every change)
+   ▼                                        ▼
+profile/  facts, each with [src: file]   applications/<cycle>/tracker.md
+style/    your writing as voice samples
    │
    │  /apply "<question>" for <organisation>
    ▼
-org-researcher ──► orgs/<org>.md       (what they do, process, what they look for, sources)
+org-researcher ──► orgs/<org>.md  (process, what they look for, sources)
 application-writer
-   1. loads your profile, the org file and exactly two of your own documents
+   1. loads your profile, the org file and two of your own documents
    2. drafts using only facts that have a source
    3. voice pass: make it sound like your samples
    4. word limit
    5. reuse check: no 8 words in a row copied from your earlier writing
    6. returns the draft + a source for every claim
    ▼
-you approve ──► applications/<cycle>/tracker.md
+you approve ──► tracker row
 ```
 
 Four things keep it trustworthy:
@@ -92,57 +176,29 @@ Four things keep it trustworthy:
    past documents, chosen by document type, role type and date.
 3. **You own your profile.** Agents propose changes to `profile/` and
    `style/`. They never apply them without your approval.
-4. **A deterministic reuse check.** `scripts/check-reuse.py` blocks any run
-   of 8 consecutive words copied from an earlier application or from your
-   past writing in `style/exemplars/`. Reusing a
-   good story for different organisations is fine.
+4. **A deterministic reuse check.** `scripts/check-reuse` blocks any run of
+   8 consecutive words copied from an earlier application or from your past
+   writing. Reusing a good story for different organisations is fine.
 
 ## What's in the repo
 
 | Path | What |
 |---|---|
-| `.claude/skills/career-setup/` | `/career-setup`: builds your profile and voice samples |
+| `.claude/skills/start/` | `/start`: guided setup |
+| `.claude/skills/sync/` | `/sync`: Gmail to tracker |
 | `.claude/skills/apply/` | `/apply`: one application from request to tracker row |
-| `.claude/agents/application-writer.md` | drafts from your files |
-| `.claude/agents/org-researcher.md` | researches employers and research groups, citing sources |
 | `.claude/skills/voice-check/` | the voice pass |
-| `scripts/` | slug resolver, reuse check, CV staleness check, document extractor, demo loader |
+| `.claude/agents/` | `mail-scanner`, `org-researcher`, `application-writer` |
+| `.claude/settings.json` | Gmail read-only, and no permission pop-ups for the safe steps |
+| `scripts/` | environment check, document reader, reuse check, CV check, demo loader: each as `.sh` (Mac, Linux) and `.ps1` (Windows) |
 | `CLAUDE.md` | the rules every agent follows |
 | `examples/demo-student/` | a fictional student, fully set up |
 
-## Your data
+**For developers:** the scripts have a shared test suite. See
+`tests/README.md` for how to run it.
 
-- Everything stays in plain files in your copy of the repo. Edit them
-  whenever something is wrong.
-- When Claude reads a file, its contents are sent to Claude, just like
-  pasting it into a chat.
-- **Keep your copy private.** `inbox/` is git-ignored, but `profile/` and
-  `applications/` are not, so that you get version history.
-- Research searches only for organisations, never for you.
+## Not included
 
-## Employer AI policies
-
-Some employers ask applicants not to use AI tools for written answers.
-The researcher looks for each organisation's policy, and `/apply` tells you
-before drafting if one asks for no AI. Still check yourself before you use
-a draft. Treat every draft as a
-starting point: read it aloud, change what doesn't sound like you, and only
-send what you would say in an interview.
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| `/career-setup` isn't recognised | Make sure you started `claude` inside the repo folder. Restart Claude Code if you just cloned it. |
-| `python3: command not found` | On Windows, use `python` or `py`. Otherwise, install Python 3. |
-| A PDF wasn't read | Install `pdftotext`, or let setup read it with the Read tool (it does this automatically). |
-| The reuse check says ERROR | A file in `applications/` couldn't be read. Save its text as `.md` or `.txt`, or move it out. |
-| "CV changed since setup" | Run `/career-setup` again. It shows what would change and asks first. |
-| Drafts don't sound like you | Add more of your own past writing to `inbox/` and run `/career-setup` again, or edit `style/style-profile.md` directly. |
-
-## Not included (yet)
-
-- Syncing application emails into the tracker.
 - CV writing.
 - Psychometric test or assessment prep. This one is deliberate: the agent
   never builds a persona for you.
