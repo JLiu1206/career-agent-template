@@ -12,7 +12,7 @@ Open Claude Code (or a new session in the Code tab of the Claude app) in
 your home folder, or any folder you like, and paste this one line:
 
 ```
-Follow the "Instructions for Claude" at https://raw.githubusercontent.com/JLiu1206/career-agent-template/main/README.md to install the career agent into this folder. Don't use git.
+Install the career agent from https://github.com/JLiu1206/career-agent-template without git
 ```
 
 Claude reads the instructions below, installs it into a folder called

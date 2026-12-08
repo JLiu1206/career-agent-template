@@ -167,12 +167,13 @@ class RepoLint(unittest.TestCase):
         self.assertIn("after three rewrites", writer)
 
     def test_install_line_keeps_claude_off_git(self) -> None:
-        # Given only the repo link, Claude cloned the repo with git to read it (4 of 5 headless runs) and
-        # stopped to ask where to install. The line students paste has to carry both instructions itself.
+        # Given only "Install the career agent from <repo link>", Claude read the repo with git first in
+        # 7 of 8 headless runs, which opens an install dialog on a Mac without the developer tools. With
+        # "without git" on the end it downloaded the files instead (4 of 4). The instructions must also
+        # not ask where to install: that question stopped every earlier run.
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn('Follow the "Instructions for Claude" at https://raw.githubusercontent.com/JLiu1206/'
-                      "career-agent-template/main/README.md to install the career agent into this folder. "
-                      "Don't use git.", readme)
+        self.assertIn("\nInstall the career agent from https://github.com/JLiu1206/career-agent-template without git\n",
+                      readme)
         self.assertIn("Don't ask where else to put it", self.flat("README.md"))
 
     def test_windows_runs_the_powershell_scripts(self) -> None:
