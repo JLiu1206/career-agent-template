@@ -10,6 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GMAIL = "mcp__claude_ai_Gmail__"
+# The Claude app names the same connector's tools mcp__Gmail__<tool> (seen in the app, 2026-12-08).
+GMAIL_PREFIXES = (GMAIL, "mcp__Gmail__")
 GMAIL_READ = {"search_threads", "get_thread", "get_message", "list_labels"}
 GMAIL_WRITE = {
     "send_message", "reply", "forward", "create_draft", "update_draft", "get_draft", "list_drafts",
@@ -42,11 +44,12 @@ class RepoLint(unittest.TestCase):
         s = self.settings()
         self.assertEqual(s["model"], "sonnet")
         self.assertEqual(s["permissions"]["defaultMode"], "acceptEdits")
-        allowed = {t for t in s["permissions"]["allow"] if t.startswith(GMAIL)}
-        self.assertEqual(allowed, {GMAIL + n for n in GMAIL_READ})
-        denied = {t for t in s["permissions"]["deny"] if t.startswith(GMAIL)}
-        self.assertEqual(denied, {GMAIL + n for n in GMAIL_WRITE})
-        self.assertIn(GMAIL + "send_message", s["permissions"]["deny"])
+        allowed = {t for t in s["permissions"]["allow"] if t.startswith(GMAIL_PREFIXES)}
+        self.assertEqual(allowed, {p + n for p in GMAIL_PREFIXES for n in GMAIL_READ})
+        denied = {t for t in s["permissions"]["deny"] if t.startswith(GMAIL_PREFIXES)}
+        self.assertEqual(denied, {p + n for p in GMAIL_PREFIXES for n in GMAIL_WRITE})
+        for prefix in GMAIL_PREFIXES:
+            self.assertIn(prefix + "send_message", s["permissions"]["deny"])
         self.assertFalse(allowed & set(s["permissions"]["deny"]))
         self.assertFalse([t for t in s["permissions"]["deny"] if "*" in t], "a wildcard deny would also block the read tools")
 
@@ -121,7 +124,7 @@ class RepoLint(unittest.TestCase):
         fields = self.front_matter(ROOT / ".claude" / "agents" / "mail-scanner.md")
         self.assertEqual(fields["model"], "sonnet")
         tools = {t.strip() for t in fields["tools"].split(",")}
-        self.assertEqual(tools, {GMAIL + n for n in GMAIL_READ} | {"Read"})
+        self.assertEqual(tools, {p + n for p in GMAIL_PREFIXES for n in GMAIL_READ} | {"Read"})
         sync = self.front_matter(ROOT / ".claude" / "skills" / "sync" / "SKILL.md")
         self.assertEqual(sync["name"], "sync")
         self.assertTrue(sync["description"])

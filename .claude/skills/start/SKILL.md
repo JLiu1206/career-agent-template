@@ -110,8 +110,9 @@ Check: `ENV: OK`, or the student has been told what will be approximate.
 
 ## Stage 2: Gmail
 
-The Gmail tools are normally named `mcp__claude_ai_Gmail__<tool>`. If yours
-have a different prefix, use those: the part after the prefix is the same.
+The Gmail tools are named `mcp__claude_ai_Gmail__<tool>` in the terminal and
+`mcp__Gmail__<tool>` in the Claude app. Use whichever you have; the part
+after the prefix is the same.
 
 1. Ask: "Do you apply from a Gmail address?" If not, write
    `**Gmail:** \`skipped\`` in `CLAUDE.md`, say the tracker will be kept by

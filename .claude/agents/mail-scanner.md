@@ -1,7 +1,7 @@
 ---
 name: mail-scanner
 description: Reads the student's Gmail (read-only) for application emails in a date window and returns tracker proposals as one fixed block, never email bodies. Use only when /sync or /start dispatches it with a sync brief.
-tools: mcp__claude_ai_Gmail__search_threads, mcp__claude_ai_Gmail__get_thread, mcp__claude_ai_Gmail__get_message, mcp__claude_ai_Gmail__list_labels, Read
+tools: mcp__claude_ai_Gmail__search_threads, mcp__claude_ai_Gmail__get_thread, mcp__claude_ai_Gmail__get_message, mcp__claude_ai_Gmail__list_labels, mcp__Gmail__search_threads, mcp__Gmail__get_thread, mcp__Gmail__get_message, mcp__Gmail__list_labels, Read
 model: sonnet
 ---
 
