@@ -17,9 +17,11 @@ You talk to the student and you write the tracker. Read `CLAUDE.md` first.
 ## 1. Check setup
 
 - If `profile/profile.md` doesn't exist, or the `**Active cycle:**` line in
-  `CLAUDE.md` still says `not set`, stop. Tell the student to run `/start`,
-  or to say "load the demo student" to try the fictional demo (that runs
-  `load-demo`, using the scripts table in `CLAUDE.md`).
+  `CLAUDE.md` still says `not set`, stop. Tell the student to run `/start`.
+  If nothing has been set up in this folder yet (`**Gmail:**` and
+  `**Active cycle:**` both say `not set`), they can instead say "load the
+  demo student" to try the fictional demo. That runs `load-demo`, using
+  the scripts table in `CLAUDE.md`, and turns this folder into a demo.
 - Run `check-profile-staleness`. If it says `STALE`, tell the student their
   CV has changed since setup. Offer to update the profile first (`/start`
   offers update mode). If they want to go ahead anyway, note it in your
@@ -115,8 +117,10 @@ From the writer's return block, show:
    - If no, or they're unsure: it stays out.
 
 If `REUSE` is `ERROR`, show what the script printed and say the draft is not
-cleared yet. If it lists files that were not compared, name them, and offer
-to save a `.md` copy of each so the next check covers them.
+cleared yet. If it is `BLOCK (still matching)`, show the matching runs and
+the files they came from, and ask the student how they want those
+sentences reworded. If it lists files that were not compared, name them,
+and offer to save a `.md` copy of each so the next check covers them.
 
 ## 7. Revisions
 
@@ -136,10 +140,15 @@ recording it in `resolutions.md` first, then use it.
 Ask: "Add this to your tracker?" On yes:
 
 1. **The tracker row.** If `applications/<cycle>/tracker.md` already has a
-   row for this organisation and role, update its documents and stage, and
-   set `updated` to today and `source` to `apply`. Otherwise append the
-   writer's `TRACKER ROW`. If the file doesn't exist, create it with the
-   header in `.claude/skills/sync/SKILL.md` step 2.
+   row for this organisation and role, keep that row:
+   - add the draft's path to its `documents`, after anything already
+     there, separated by `; `
+   - set `updated` to today and `source` to `apply`
+   - change `stage` to `drafting` only if it is `researching`. Never move
+     a stage backwards: a row that is `applied` or later keeps its stage.
+
+   Otherwise append the writer's `TRACKER ROW`. If the file doesn't exist,
+   create it with the header in `.claude/skills/sync/SKILL.md` step 2.
 2. **The story-usage lines.** Append each `STORY USAGE` line to
    `applications/<cycle>/story-usage.jsonl`. Append only: never rewrite or
    reorder the file.

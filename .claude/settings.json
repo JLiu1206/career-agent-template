@@ -10,6 +10,7 @@
       "mcp__claude_ai_Gmail__list_labels",
       "Bash(bash scripts/*)",
       "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File scripts*)",
+      "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/*)",
       "Bash(open https://claude.ai/customize/connectors)",
       "Bash(open inbox)",
       "PowerShell(Start-Process https://claude.ai/customize/connectors)",

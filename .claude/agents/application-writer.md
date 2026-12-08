@@ -53,6 +53,7 @@ If the document type or the prompt is missing, return straight away with
    - `profile/story-bank.md`
    - `orgs/<slug>.md` and `prep/questions/<slug>.md`, if they exist
    - `style/style-profile.md`
+   - `applications/<cycle>/story-usage.jsonl`, if it exists
    - **exactly two exemplars** from `style/exemplars/`
 2. **Choose the two exemplars by front matter, not filename.** Rank by:
    1. same `type`
@@ -62,7 +63,7 @@ If the document type or the prompt is missing, return straight away with
    Skip any exemplar with `restricted:` set to a different slug. If fewer
    than two exist, use what there is and say so in your return. List the
    two you chose.
-3. **Choose stories.** Read `applications/<cycle>/story-usage.jsonl`. Don't
+3. **Choose stories.** Check `applications/<cycle>/story-usage.jsonl`. Don't
    use a story already recorded for this slug in this cycle. Prefer stories
    whose competencies match what the question asks. Stories used for other
    organisations are fine.
@@ -81,22 +82,25 @@ If the document type or the prompt is missing, return straight away with
      specific paper or project from the org file and say why it connects
      to something the student has actually done. Make one concrete ask.
      Don't flatter.
-5. **Voice pass.** Apply the voice-check skill. Give it the raw text of the
+5. **Save** the draft to `applications/<cycle>/<slug>/<type>-<short-name>.md`
+   as plain text, with no front matter and no headings unless the format
+   needs them. Every later step works on this file.
+6. **Voice pass.** Apply the voice-check skill. Give it the raw text of the
    two exemplars and the `## Genre exemptions` section of `style-profile.md`.
-6. **Check the word limit.** Count the words yourself, then confirm with
+7. **Check the word limit.** Count the words yourself, then confirm with
    `wc -w "<file>"` (Mac or Linux) or
    `(Get-Content -Raw "<file>" | Measure-Object -Word).Words` (Windows).
    For a character limit use `wc -m "<file>"` or
    `(Get-Content -Raw "<file>").Length`. Stay at or under the limit. Aim
    for 90 to 100% of it.
-7. **Save** to `applications/<cycle>/<slug>/<type>-<short-name>.md` as plain
-   text, with no front matter and no headings unless the format needs them.
 8. **Run the reuse check:** `check-reuse "<draft>"`, using the scripts
    table in `CLAUDE.md`.
    - `WARN skipped:` lines name files that were not compared. Ignore a PDF
      that has a `.md` copy beside it. List any other in your `REUSE` line.
    - BLOCK: rewrite the flagged sentences in different words, keep the
-     facts, and run it again until CLEAR.
+     facts, and run it again. If it still says BLOCK after three rewrites,
+     stop rewriting. Finish the return block as usual, with
+     `BLOCK (still matching)` and the runs it printed on the `REUSE` line.
    - ERROR (exit 2): report what it printed. Don't claim CLEAR.
    - Don't start reviewer agents for the draft. The student reviews it.
 9. **Build the source map.** List every personal claim in the final text with
@@ -119,7 +123,7 @@ Return exactly this block and nothing after it. The `/apply` skill reads it.
 DRAFT: <path>
 WORDS: <n> / <limit or none>
 EXEMPLARS: <file 1>, <file 2>
-REUSE: CLEAR | BLOCK (rewritten) | ERROR <what the script printed>  [; not compared: <files>]
+REUSE: CLEAR | BLOCK (rewritten) | BLOCK (still matching) <the runs and files> | ERROR <what the script printed>  [; not compared: <files>]
 SOURCE MAP:
 - "<claim as written in the draft>" <- <file>, <section or story id>
 MISSING FACTS: <none | each fact the answer needs that the profile lacks>

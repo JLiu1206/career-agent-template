@@ -16,7 +16,8 @@ Install the career agent from https://github.com/JLiu1206/career-agent-template
 ```
 
 Claude reads the instructions below, installs it into a folder called
-`career-agent`, and tells you what to type next.
+`career-agent`, and tells you what to type next. It asks your permission
+a few times while it downloads and unpacks: choose **Yes** each time.
 
 ## Instructions for Claude
 
@@ -28,6 +29,8 @@ You are installing this template for a student. Follow these steps exactly.
    The student's home folder is the best place. If the current folder is
    somewhere else, ask once whether to install there or in the home folder.
    If `career-agent` already exists, stop and ask the student what to do.
+   If they choose another folder name, use it in place of `career-agent`
+   in steps 5 and 6.
 3. Download the ZIP of the `main` branch:
    - Mac or Linux:
      `curl -fsSL -o career-agent.zip https://github.com/JLiu1206/career-agent-template/archive/refs/heads/main.zip`
@@ -53,7 +56,9 @@ If the download fails, tell the student to use **Install by ZIP** below.
 1. On this page, click **Code**, then **Download ZIP**.
 2. Unzip it (double-click on a Mac; right-click, then **Extract All** on
    Windows). Rename the folder to `career-agent` and move it to your home
-   folder.
+   folder. On Windows, **Extract All** puts the real folder inside another
+   one with the same name: the inner folder, the one that holds
+   `README.md`, is the one to rename and move.
 3. Open Claude in that folder: in the terminal, `cd career-agent` then
    `claude`; in the Claude app, start a new session and choose the folder.
 4. Type `/start`.
@@ -100,15 +105,17 @@ For example:
 | `/start` isn't recognised | Claude is open in the wrong folder. In the terminal, type `/cd career-agent`. In the Claude app, start a new session and choose the `career-agent` folder. |
 | "I'm working in the wrong folder" | The same fix: `/cd career-agent` in the terminal, or a new session in that folder in the app. Then `/start`. |
 | "You're signed in to Claude Code with an API key" | Type `/login`, choose your Claude account (Pro or Max), then `/start`. |
-| Gmail is connected on the website but Claude can't see it | In the terminal, type `/mcp reconnect claude.ai Gmail`. In the Claude app, start a new session in the folder. Then `/start` or `/sync`. |
+| Gmail is connected on the website but Claude can't see it | In the terminal, type `/mcp reconnect claude.ai Gmail`. If that doesn't help, type `/exit` and open Claude again in the folder. In the Claude app, start a new session in the folder. Then `/start` or `/sync`. Or say "skip" and connect Gmail later with `/sync`. |
 | Claude connected the wrong Gmail address | On https://claude.ai/customize/connectors, click Gmail, **Disconnect**, then **Connect** with the right Google account. |
-| "Your inbox folder is still empty" | Drag your CV into the `inbox` folder inside `career-agent`, then say "done". Or paste your CV text into the chat. |
+| "Your inbox folder is still empty" | Drag your CV into the `inbox` folder inside `career-agent`, then say "done". Drag files, not a folder of files. Or paste your CV text into the chat. |
 | A file can't be read (Pages, Google Docs, `.doc`) | Export it as Word (`.docx`) or PDF, put the copy in `inbox`, and say "done". |
+| "I can't open `<file>` right now" | Close the file in Word or any other app, or wait for it to finish downloading from iCloud or OneDrive. Then say "done". |
+| "This folder holds the fictional demo student" | The demo can't be turned into your own setup. Install a fresh copy under a new folder name, such as `career-agent-mine`, and run `/start` there. |
 | "That check didn't run cleanly on your computer" | Nothing to do. Claude did that step itself; the result may be slightly less exact. |
 | Claude asks permission for every step | You're outside the `career-agent` folder, or didn't accept the trust prompt. Reopen Claude in the folder and accept it. |
 | The reuse check says ERROR | A file under `applications/` couldn't be read. Save its text as `.md`, or move it out of that folder. |
 | "CV changed since setup" | Type `/start`. It shows what would change in your profile and asks first. |
-| Drafts don't sound like you | Add more of your own past writing to `inbox`, then type `/start`, or edit `style/style-profile.md` directly. |
+| Drafts don't sound like you | Add more of your own past writing to `inbox`, then type `/start`: it offers to add the new documents. Or edit `style/style-profile.md` directly. |
 
 ## Privacy
 
@@ -134,15 +141,19 @@ interview.
 
 ## Try the demo student
 
-Before adding your own documents, tell Claude "load the demo student". It
-loads a fictional student, fully set up. Then try:
+To see it work before you set anything up, install a copy just for the
+demo and tell Claude "load the demo student". It loads a fictional student,
+fully set up. Then try:
 
 ```
 /apply 200-word answer to "Why do you want to join Corrin Rail's graduate scheme?" for Corrin Rail
 ```
 
-It refuses to load if `profile/` or `inbox/` already holds your own files.
-To go back to a clean start, install the template again in a new folder.
+A folder with the demo loaded stays a demo. For your own applications,
+install the template again under a new folder name and run `/start` there.
+The demo refuses to load once `/start` has begun in a folder, or if
+`profile/`, `inbox/`, `applications/` or `style/` already hold your own
+files, so it can't overwrite them.
 
 ## How it works
 
