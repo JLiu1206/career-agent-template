@@ -166,6 +166,15 @@ class RepoLint(unittest.TestCase):
         writer = self.flat(".claude", "agents", "application-writer.md")
         self.assertIn("after three rewrites", writer)
 
+    def test_install_line_keeps_claude_off_git(self) -> None:
+        # Given only the repo link, Claude cloned the repo with git to read it (4 of 5 headless runs) and
+        # stopped to ask where to install. The line students paste has to carry both instructions itself.
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn('Follow the "Instructions for Claude" at https://raw.githubusercontent.com/JLiu1206/'
+                      "career-agent-template/main/README.md to install the career agent into this folder. "
+                      "Don't use git.", readme)
+        self.assertIn("Don't ask where else to put it", self.flat("README.md"))
+
     def test_windows_runs_the_powershell_scripts(self) -> None:
         claude = self.flat("CLAUDE.md")
         self.assertIn("**Windows:** use the PowerShell tool and the second row, even when you also have a Bash tool", claude)

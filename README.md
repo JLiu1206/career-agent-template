@@ -9,25 +9,26 @@ Claude (Claude Code in the terminal, or the Code tab in the Claude app).
 ## Install with Claude
 
 Open Claude Code (or a new session in the Code tab of the Claude app) in
-your home folder, and paste:
+your home folder, or any folder you like, and paste this one line:
 
 ```
-Install the career agent from https://github.com/JLiu1206/career-agent-template
+Follow the "Instructions for Claude" at https://raw.githubusercontent.com/JLiu1206/career-agent-template/main/README.md to install the career agent into this folder. Don't use git.
 ```
 
 Claude reads the instructions below, installs it into a folder called
-`career-agent`, and tells you what to type next. It asks your permission
-a few times while it downloads and unpacks: choose **Yes** each time.
+`career-agent` inside the folder you opened, and tells you what to type
+next. It asks your permission a few times while it downloads and unpacks:
+choose **Yes** each time.
 
 ## Instructions for Claude
 
 You are installing this template for a student. Follow these steps exactly.
 
-1. Don't use git, and don't run anything else from this repository during
-   the install.
+1. Don't use git or the GitHub CLI (`gh`), not even to look at the
+   repository, and don't run anything else from it during the install.
+   Many students' computers have neither.
 2. Install into a folder named `career-agent` inside the current folder.
-   The student's home folder is the best place. If the current folder is
-   somewhere else, ask once whether to install there or in the home folder.
+   Don't ask where else to put it: the student chose this folder.
    If `career-agent` already exists, stop and ask the student what to do.
    If they choose another folder name, use it in place of `career-agent`
    in steps 5 and 6.

@@ -56,7 +56,7 @@ file can't be found):
 > - In the Claude app: start a new session, choose your `career-agent` folder, then type `/start`.
 
 **Demo folder** (`**Gmail:**` says `skipped (demo student)`):
-> This folder holds the fictional demo student, so I can't set up your own profile in it. For your own applications, install a fresh copy: open Claude in your home folder and paste `Install the career agent from https://github.com/JLiu1206/career-agent-template`. When it finds this `career-agent` folder, tell it to use a new name, such as `career-agent-mine`. Then run `/start` in the new folder.
+> This folder holds the fictional demo student, so I can't set up your own profile in it. For your own applications, install a fresh copy: open Claude in the folder that holds this one and paste the install line from https://github.com/JLiu1206/career-agent-template again. When it finds this `career-agent` folder, tell it to use a new name, such as `career-agent-mine`. Then run `/start` in the new folder.
 
 **Not signed in with a Claude plan** (Gmail can't be reached in stage 2,
 and `claude auth status` showed an `authMethod` other than `claude.ai`):
