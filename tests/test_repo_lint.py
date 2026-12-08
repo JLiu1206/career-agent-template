@@ -129,6 +129,12 @@ class RepoLint(unittest.TestCase):
         self.assertEqual(sync["name"], "sync")
         self.assertTrue(sync["description"])
 
+    def test_start_names_both_gmail_prefixes(self) -> None:
+        # Stage 2 probes Gmail by tool name; in the Claude app the tools are mcp__Gmail__<tool>.
+        text = (ROOT / ".claude" / "skills" / "start" / "SKILL.md").read_text(encoding="utf-8")
+        for prefix in GMAIL_PREFIXES:
+            self.assertIn(f"`{prefix}<tool>`", text)
+
     def test_start_skill(self) -> None:
         path = ROOT / ".claude" / "skills" / "start" / "SKILL.md"
         fields = self.front_matter(path)
