@@ -82,6 +82,11 @@ class Staleness:
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertIn("INVALID", r.stdout)
 
+    def test_manifest_flag_without_a_value_is_a_usage_error(self) -> None:
+        r = run(self.impl, "check-profile-staleness", "--manifest", cwd=self.repo)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("usage", r.stdout + r.stderr)
+
     def test_default_manifest_location(self) -> None:
         source = self.repo / "inbox" / "cv.pdf"
         source.write_bytes(b"current CV bytes")

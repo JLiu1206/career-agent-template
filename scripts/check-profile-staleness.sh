@@ -12,7 +12,9 @@ ROOT=$(repo_root)
 manifest="$ROOT/profile/current-cv.md"
 while [ $# -gt 0 ]; do
   case "$1" in
-    --manifest) manifest="$2"; shift 2 ;;
+    --manifest)
+      [ $# -ge 2 ] || { echo "usage: check-profile-staleness.sh [--manifest FILE]" >&2; exit 2; }
+      manifest="$2"; shift 2 ;;
     *) echo "usage: check-profile-staleness.sh [--manifest FILE]" >&2; exit 2 ;;
   esac
 done

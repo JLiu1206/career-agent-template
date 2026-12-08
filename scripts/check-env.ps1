@@ -7,6 +7,9 @@
 # or ENV: PROBLEM <what> (exit 1).
 
 $ErrorActionPreference = 'Stop'
+# Windows PowerShell 5.1 writes redirected output in the OEM code page, which
+# garbles accented folder names before Claude reads them. Write UTF-8 instead.
+try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false) } catch { }
 
 if ($PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows) { $os = 'windows' }
 elseif ($IsMacOS) { $os = 'mac' }

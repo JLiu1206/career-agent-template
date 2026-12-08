@@ -32,7 +32,7 @@ def run(impl: str, script: str, *args: str, cwd: Path, env: dict | None = None) 
     else:
         raise ValueError(f"unknown impl {impl!r}")
     return subprocess.run(command, cwd=str(cwd), text=True, capture_output=True, check=False, env=env,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace", timeout=120)
 
 
 def _scripts_dir_for(cwd: Path) -> Path:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import os
 import sys
 from pathlib import Path
 
@@ -113,6 +114,41 @@ class Extract:
         r, entries = self.extract()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertNotEqual(entries["cv.docx"]["text_file"], entries["cv.txt"]["text_file"])
+
+    def test_text_name_clash_ignores_case(self) -> None:
+        # Mac and Windows disks ignore case, so CV.txt and cv.txt would be one file.
+        write_docx(self.inbox / "CV.docx", "docx version of the cv")
+        (self.inbox / "cv.txt").write_text("text version of the cv", encoding="utf-8")
+        r, entries = self.extract()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        first, second = entries["CV.docx"]["text_file"], entries["cv.txt"]["text_file"]
+        self.assertNotEqual(first.lower(), second.lower())
+        self.assertIn("docx version", (self.out / first).read_text(encoding="utf-8"))
+        self.assertIn("text version", (self.out / second).read_text(encoding="utf-8"))
+
+    def test_unreadable_files_are_listed_not_fatal(self) -> None:
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("root can read every file")
+        write_docx(self.inbox / "cv.docx", "Sam Rivers studies civil engineering")
+        locked = [self.inbox / "locked.docx", self.inbox / "locked notes.md"]
+        write_docx(locked[0], "cannot open me")
+        locked[1].write_text("cannot open me either", encoding="utf-8")
+        for path in locked:
+            path.chmod(0)
+            self.addCleanup(path.chmod, 0o644)
+        r, entries = self.extract()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        for path in locked:
+            self.assertEqual(entries[path.name]["status"], "unreadable", entries.get(path.name))
+            self.assertEqual(entries[path.name]["text_file"], "")
+        self.assertEqual(entries["cv.docx"]["status"], "ok")
+        self.assertIn("close it", r.stdout)
+
+    def test_out_without_a_value_is_a_usage_error(self) -> None:
+        (self.inbox / "notes.md").write_text("Why I chose engineering.", encoding="utf-8")
+        r = run(self.impl, "extract-docs", "inbox", "--out", cwd=self.repo)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("usage", r.stderr)
 
     def test_corrupt_docx_needs_read_tool(self) -> None:
         (self.inbox / "broken.docx").write_bytes(b"not a zip")

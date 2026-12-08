@@ -7,8 +7,11 @@
 # <out>/manifest.tsv with one tab-separated line per file:
 #   file text_file sha256 size_bytes created modified date_source words status
 #
-# status:       ok | needs-read-tool (Claude reads it with the Read tool:
-#               every PDF, and any .docx this script cannot open) | unsupported
+# status:       ok | needs-read-tool (every PDF: Claude reads it with the
+#               Read tool. Also a .docx that is not a readable Word file,
+#               which needs exporting again) | unsupported
+#               | unreadable (the file cannot be opened right now: it is open
+#               in another app, still downloading from the cloud, or locked)
 # date_source:  docx-core (dates stored inside the Word file) | pdf-info
 #               (dates stored inside the PDF) | file-mtime (when the file was
 #               last saved on this computer: a guess, not when it was written)
@@ -21,7 +24,9 @@ inbox=""
 out=".setup"
 while [ $# -gt 0 ]; do
   case "$1" in
-    --out) out="$2"; shift 2 ;;
+    --out)
+      [ $# -ge 2 ] || { echo "usage: extract-docs.sh INBOX [--out DIR]" >&2; exit 2; }
+      out="$2"; shift 2 ;;
     *) if [ -z "$inbox" ]; then inbox="$1"; shift; else echo "usage: extract-docs.sh INBOX [--out DIR]" >&2; exit 2; fi ;;
   esac
 done
@@ -76,32 +81,42 @@ for path in "${files[@]}"; do
   stem="${name%.*}"
   ext=""
   case "$name" in *.*) ext=$(printf '%s' "${name##*.}" | tr 'A-Z' 'a-z') ;; esac
-  sha=$(sha256_of "$path")
-  size=$(file_size "$path")
   created=""; modified=""; source="file-mtime"; status="ok"; text=""; has_text=0; hint=""
+  sha=""; size=0
+  if [ -r "$path" ]; then
+    sha=$(sha256_of "$path" 2>/dev/null)
+    size=$(file_size "$path" 2>/dev/null)
+    [ -n "$size" ] || size=0
+  fi
 
-  case "$ext" in
-    docx)
-      if text=$(docx_text "$path"); then has_text=1; else status="needs-read-tool"; fi
-      dates=$(docx_dates "$path")
-      if [ -n "$dates" ]; then
-        created=$(printf '%s' "$dates" | cut -f1); modified=$(printf '%s' "$dates" | cut -f2)
-        source="docx-core"
-      fi
-      ;;
-    pdf)
-      status="needs-read-tool"
-      created=$(pdf_date "$path" CreationDate); modified=$(pdf_date "$path" ModDate)
-      if [ -n "$created" ] || [ -n "$modified" ]; then source="pdf-info"; fi
-      ;;
-    md | markdown | txt)
-      text=$(cat "$path"); has_text=1
-      ;;
-    *)
-      status="unsupported"
-      case "$ext" in pages | gdoc | odt | doc | rtf) hint=" (export it as .docx or .pdf)" ;; esac
-      ;;
-  esac
+  if [ -z "$sha" ]; then
+    # Open in another app, still downloading from the cloud, or no permission.
+    status="unreadable"; size=0
+    hint=" (close it in other apps, or wait for it to finish downloading, then run this again)"
+  else
+    case "$ext" in
+      docx)
+        if text=$(docx_text "$path"); then has_text=1; else status="needs-read-tool"; fi
+        dates=$(docx_dates "$path")
+        if [ -n "$dates" ]; then
+          created=$(printf '%s' "$dates" | cut -f1); modified=$(printf '%s' "$dates" | cut -f2)
+          source="docx-core"
+        fi
+        ;;
+      pdf)
+        status="needs-read-tool"
+        created=$(pdf_date "$path" CreationDate); modified=$(pdf_date "$path" ModDate)
+        if [ -n "$created" ] || [ -n "$modified" ]; then source="pdf-info"; fi
+        ;;
+      md | markdown | txt)
+        text=$(cat "$path"); has_text=1
+        ;;
+      *)
+        status="unsupported"
+        case "$ext" in pages | gdoc | odt | doc | rtf) hint=" (export it as .docx or .pdf)" ;; esac
+        ;;
+    esac
+  fi
   if [ "$source" = "file-mtime" ]; then
     created=$(mtime_iso "$path"); modified="$created"
   fi
@@ -110,7 +125,8 @@ for path in "${files[@]}"; do
   words=0
   if [ $has_text -eq 1 ]; then
     text_file="$stem.txt"
-    if printf '%s\n' "$used_names" | grep -Fqx -- "$text_file"; then text_file="$stem-$ext.txt"; fi
+    # Compare without case: Mac and Windows disks treat CV.txt and cv.txt as one file.
+    if printf '%s\n' "$used_names" | grep -Fqxi -- "$text_file"; then text_file="$stem-$ext.txt"; fi
     used_names="$used_names
 $text_file"
     printf '%s\n' "$text" > "$out/$text_file"
